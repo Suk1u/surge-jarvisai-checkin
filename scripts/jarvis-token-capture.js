@@ -4,8 +4,8 @@
 //   2. http-response：从 /api/v1/auth/ 登录、注册、刷新等响应体中捕获 access_token / refresh_token
 // 只读取，不修改任何请求或响应。
 
-var K_ACCESS = "jarvis_access_token";
-var K_REFRESH = "jarvis_refresh_token";
+var K_ACCESS = "JARVIS_ACCESS_TOKEN";
+var K_REFRESH = "JARVIS_REFRESH_TOKEN";
 
 function findTokens(obj, out) {
   out = out || {};
