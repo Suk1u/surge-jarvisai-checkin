@@ -1,0 +1,14 @@
+#!name=贾维斯公益站 自动签到
+#!desc=每日定时为 jarvisai.to（贾维斯公益站）签到领额度。自动从主站登录/刷新流量中捕获并续期 Token，无需手动填写。需要开启 MITM 并信任证书，且至少登录过一次主站。
+#!category=签到
+#!author=Surge
+#!date=2026-12-18
+#!version=1.0.0
+
+[Script]
+Jarvis-Token-Capture-Request = type=http-request, pattern=^https?://jarvisai\.to/(api/v1/|perks/api/), script-path=scripts/jarvis-token-capture.js, timeout=5
+Jarvis-Token-Capture-Response = type=http-response, pattern=^https?://jarvisai\.to/api/v1/auth/(login|register|refresh|oauth|passkey|oidc|linuxdo|wechat|dingtalk), script-path=scripts/jarvis-token-capture.js, requires-body=true, max-size=65536, timeout=10
+Jarvis-Daily-Checkin = type=cron, cronexp="5 8 * * *", script-path=scripts/jarvis-checkin.js, timeout=30
+
+[MITM]
+hostname = %APPEND% jarvisai.to
