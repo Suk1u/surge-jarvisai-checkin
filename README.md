@@ -12,7 +12,7 @@
 
 ## 功能特性
 
-- **自动捕获 Token**：开启 MITM 后，从主站请求头与 `/api/v1/auth/` 登录/刷新响应中捕获凭据并写入 Surge 持久化存储。
+- **自动捕获 Token**：开启 MITM 后，从主站请求头与 `/api/v1/auth/` 登录/刷新响应中捕获凭据并写入 Surge 持久化存储；首次捕获或登录产生新 `refresh_token` 时发送「凭据已捕获」通知（受 `NOTIFY` 控制，60 秒内去重；日常 Token 轮换静默更新）。
 - **自动续期**：每次运行优先用 `refresh_token` 换新 `access_token`（并保存轮换后的 `refresh_token`）；接口返回 401 时自动刷新并重试一次。
 - **两种凭据来源**：不想开 MITM 时，可在模块参数 `REFRESH_TOKEN` / `ACCESS_TOKEN` 手动填写。
 - **可配置**：定时时间、任务名、出站策略/策略组、请求超时、站点域名、通知开关均可在模块参数里调整。
@@ -88,16 +88,17 @@ https://cdn.jsdelivr.net/gh/Suk1u/surge-jarvisai-checkin@main/scripts/jarvis-tok
 
 | 通知标题 | 含义 |
 |---|---|
+| `[贾维斯] 凭据已捕获` | 自动捕获脚本首次保存 Token，或登录/注册响应带来新的 `refresh_token`；日常刷新轮换不会重复通知 |
 | `[贾维斯] 签到成功` | 签到成功，显示获得额度、连续天数；达到签到额度上限时会说明；第二行显示当前余额 |
 | `[贾维斯] 签到结果` | 今日已签到，或签到额度已达上限（连签照算） |
 | `[贾维斯] 签到失败` | 未获取到凭据、账号停用、Token 失效、网络错误或接口异常，正文带原因与处理提示 |
 
 ## 卸载
 
-停用/删除模块。如需清理已保存的凭据，可在 Surge 持久化存储中删除 `JARVIS_ACCESS_TOKEN`、`JARVIS_REFRESH_TOKEN` 两个键。
+停用/删除模块。如需清理已保存的凭据，可在 Surge 持久化存储中删除 `JARVIS_ACCESS_TOKEN`、`JARVIS_REFRESH_TOKEN`、`JARVIS_CAPTURE_NOTIFIED_AT` 三个键。
 
 ## 验证情况
 
 - `surge_module_lint.py --strict`：0 error / 0 warning。
-- 两个 JS 通过 Node 语法检查，并在模拟 Surge 环境（mock `$httpClient` / `$persistentStore` / `$notification` / `$done`）下覆盖：无凭据、刷新后签到、仅 access_token、刷新失败回退、401 二次刷新重试、已签到、账号停用、额度上限、HTML/WAF 重试、网络错误重试、模块参数透传（policy/timeout/accessToken）、关闭通知、Token 捕获等分支，全部通过。
+- 两个 JS 通过 Node 语法检查，并在模拟 Surge 环境（mock `$httpClient` / `$persistentStore` / `$notification` / `$done`）下覆盖：无凭据、刷新后签到、仅 access_token、刷新失败回退、401 二次刷新重试、已签到、账号停用、额度上限、HTML/WAF 重试、网络错误重试、模块参数透传（policy/timeout/accessToken）、关闭通知、Token 捕获及捕获通知（首次捕获、登录更新、刷新轮换静默、去重、关闭通知）等分支，全部通过。
 - **未在 Surge 真机和真实账号上验证**：MITM 捕获、cron 实际触发、远程脚本加载和接口真实返回需要你安装后确认。接口路径和字段来自 `https://jarvisai.to/perks/` 页面源码、主站前端代码与公开响应探测（无 Token 时返回 401 JSON）。

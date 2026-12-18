@@ -5,7 +5,7 @@
 #!icon=https://github.com/Suk1u.png
 #!category=签到
 #!date=2026-12-18
-#!version=2.0.0
+#!version=2.0.1
 #!arguments=TIME:0 9 * * *,TASK_NAME:贾维斯签到,REFRESH_TOKEN:未配置,ACCESS_TOKEN:未配置,POLICY:未配置,TIMEOUT:20,BASE_URL:jarvisai.to,NOTIFY:true
 #!arguments-desc=【TIME】定时时间，cron 表达式，默认每天 09:00。\n【TASK_NAME】定时任务名，一般无需修改；改成单个 # 可注释掉整行以关闭定时签到。\n【REFRESH_TOKEN】可选。浏览器登录 jarvisai.to 后，在控制台执行 localStorage.getItem('refresh_token') 复制到的值；开启 MITM 时留「未配置」即可，由模块自动捕获。\n【ACCESS_TOKEN】可选。短效 access_token，仅在无法刷新时使用。\n【POLICY】出站策略或策略组，保持「未配置」表示按分流规则；若接口反复 TLS 握手失败，可指定一个稳定节点。\n【TIMEOUT】单次请求超时秒数。\n【BASE_URL】站点域名，只填域名如 jarvisai.to，不要带 https://。\n【NOTIFY】是否发送结果通知，true/false。\n注：所有参数都必须有值，留空会导致模块无法加载，不需要的参数请保留默认值。
 
@@ -20,8 +20,8 @@
 
 # 以下两个脚本用于自动捕获并更新登录凭据（只读，不改请求/响应），需要开启 MITM 并信任证书。
 # 不开启 MITM 时它们不会生效，不影响定时签到（但需要在模块参数里手动填写 REFRESH_TOKEN / ACCESS_TOKEN）。
-Jarvis-Token-Capture-Request = type=http-request, pattern=^https?://jarvisai\.to/(api/v1/|perks/api/), script-path=https://raw.githubusercontent.com/Suk1u/surge-jarvisai-checkin/refs/heads/main/scripts/jarvis-token-capture.js, script-update-interval=86400, timeout=5
-Jarvis-Token-Capture-Response = type=http-response, pattern=^https?://jarvisai\.to/api/v1/auth/(login|register|refresh|oauth|passkey|oidc|linuxdo|wechat|dingtalk), script-path=https://raw.githubusercontent.com/Suk1u/surge-jarvisai-checkin/refs/heads/main/scripts/jarvis-token-capture.js, script-update-interval=86400, requires-body=true, max-size=65536, timeout=10
+Jarvis-Token-Capture-Request = type=http-request, pattern=^https?://jarvisai\.to/(api/v1/|perks/api/), script-path=https://raw.githubusercontent.com/Suk1u/surge-jarvisai-checkin/refs/heads/main/scripts/jarvis-token-capture.js, script-update-interval=86400, timeout=5, argument="notify={{{NOTIFY}}}"
+Jarvis-Token-Capture-Response = type=http-response, pattern=^https?://jarvisai\.to/api/v1/auth/(login|register|refresh|oauth|passkey|oidc|linuxdo|wechat|dingtalk), script-path=https://raw.githubusercontent.com/Suk1u/surge-jarvisai-checkin/refs/heads/main/scripts/jarvis-token-capture.js, script-update-interval=86400, requires-body=true, max-size=65536, timeout=10, argument="notify={{{NOTIFY}}}"
 
 [MITM]
 hostname = %APPEND% jarvisai.to
